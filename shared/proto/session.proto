@@ -1,0 +1,44 @@
+
+syntax = "proto3";
+
+package session;
+
+option go_package = "smart-parking/shared/proto;proto";
+
+// Сервис для управления парковочными сессиями.
+service SessionService {
+    // Получить информацию об активной парковочной сессии.
+    rpc GetSessionInfo (GetSessionInfoRequest)
+        returns (GetSessionInfoResponse);
+
+    // Закрыть парковочную сессию.
+    rpc CloseSession (CloseSessionRequest)
+        returns (CloseSessionResponse);
+}
+
+// Запрос информации о сессии.
+message GetSessionInfoRequest {
+    string session_id = 1;
+}
+
+// Информация о парковочной сессии.
+message GetSessionInfoResponse {
+    string id = 1;
+    string car_number = 2;
+    string zone_id = 3;
+    string tariff_id = 4;
+    string started_at = 5;
+    string status = 6;
+    double price_per_hour = 7;
+}
+
+// Запрос на закрытие сессии.
+message CloseSessionRequest {
+    string session_id = 1;
+}
+
+// Результат закрытия сессии.
+message CloseSessionResponse {
+    bool success = 1;
+    string message = 2;
+}

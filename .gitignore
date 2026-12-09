@@ -1,0 +1,30 @@
+﻿# Go build files
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+
+# Test coverage reports
+coverage
+coverage-all
+coverage.out
+coverage-all.out
+*.coverprofile
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE settings
+.idea/
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary API test requests
+request.json
+close-request.json

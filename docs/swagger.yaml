@@ -1,0 +1,99 @@
+
+openapi: 3.0.3
+
+info:
+  title: Smart Parking API
+  description: API системы управления парковочными зонами и местами
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local API Gateway
+
+paths:
+  /health:
+    get:
+      summary: Проверка API Gateway
+      responses:
+        "200":
+          description: Gateway работает
+
+  /api/v1/sessions:
+    post:
+      summary: Создать парковочную сессию
+      description: Регистрирует въезд автомобиля на парковку
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - car_number
+                - zone_id
+                - tariff_id
+              properties:
+                car_number:
+                  type: string
+                  example: K777KK
+                zone_id:
+                  type: string
+                  format: uuid
+                  example: 11111111-1111-1111-1111-111111111111
+                tariff_id:
+                  type: string
+                  format: uuid
+                  example: b26aef4a-f26c-4ad6-bd9d-8302c8d46930
+      responses:
+        "200":
+          description: Сессия создана
+        "400":
+          description: Некорректные данные
+        "409":
+          description: У автомобиля уже есть активная сессия
+
+  /api/v1/invoices:
+    post:
+      summary: Создать счёт за парковку
+      description: Рассчитывает стоимость парковки
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - session_id
+              properties:
+                session_id:
+                  type: string
+                  format: uuid
+                  example: 40bd38f0-5492-4819-aa8f-2b39e89af8fd
+      responses:
+        "200":
+          description: Счёт создан
+        "400":
+          description: Некорректные данные
+
+  /api/v1/invoices/pay:
+    post:
+      summary: Оплатить счёт
+      description: Выполняет оплату и закрывает парковочную сессию
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - invoice_id
+              properties:
+                invoice_id:
+                  type: string
+                  format: uuid
+                  example: d0998d1f-d23d-447c-8254-7d07f271a469
+      responses:
+        "200":
+          description: Оплата успешна
+        "400":
+          description: Некорректные данные
