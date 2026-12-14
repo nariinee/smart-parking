@@ -4,21 +4,22 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"os"
 	"time"
 
-	sessiongrpc "smart-parking/services/session/grpc"
-	"smart-parking/services/session/handler"
-	"smart-parking/services/session/repository"
-	"smart-parking/services/session/service"
-	"smart-parking/shared/config"
-	"smart-parking/shared/kafka"
+	"smart-parking/config"
+	sessiongrpc "smart-parking/internal/session/grpc"
+	"smart-parking/internal/session/handler"
+	"smart-parking/internal/session/repository"
+	"smart-parking/internal/session/service"
+	"smart-parking/pkg/kafka"
 	proto "smart-parking/shared/proto"
 
 	"google.golang.org/grpc"
 )
 
 func main() {
-	// Подключаемся к PostgreSQL.
+	// РџРѕРґРєР»СЋС‡Р°РµРјСЃСЏ Рє PostgreSQL.
 	db, err := config.ConnectDB()
 	if err != nil {
 		log.Fatalf("Database connection error: %v", err)
@@ -27,7 +28,7 @@ func main() {
 
 	log.Println("Connected to PostgreSQL")
 
-	// Подключаемся к Redis.
+	// РџРѕРґРєР»СЋС‡Р°РµРјСЃСЏ Рє Redis.
 	redisClient, err := config.ConnectRedis()
 	if err != nil {
 		log.Fatalf("Redis connection error: %v", err)
@@ -39,16 +40,20 @@ func main() {
 	redisRepository := repository.NewRedisRepository(redisClient)
 	sessionRepository := repository.NewPostgresRepository(db)
 
-	// Подключаемся к Kafka.
+	kafkaAddress := os.Getenv("KAFKA_BROKER")
+	if kafkaAddress == "" {
+		kafkaAddress = "localhost:9092"
+	}
+
 	kafkaProducer := kafka.NewProducer(
-		"localhost:9092",
+		kafkaAddress,
 		"parking-events",
 	)
 	defer kafkaProducer.Close()
 
 	log.Println("Session service connected to Kafka")
 
-	// Создаём бизнес-логику.
+	// РЎРѕР·РґР°С‘Рј Р±РёР·РЅРµСЃ-Р»РѕРіРёРєСѓ.
 	sessionService := service.NewSessionService(
 		sessionRepository,
 		redisRepository,
@@ -57,7 +62,7 @@ func main() {
 
 	sessionHandler := handler.NewSessionHandler(sessionService)
 
-	// Создаём HTTP-сервер.
+	// РЎРѕР·РґР°С‘Рј HTTP-СЃРµСЂРІРµСЂ.
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -73,7 +78,7 @@ func main() {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	// Создаём gRPC-сервер.
+	// РЎРѕР·РґР°С‘Рј gRPC-СЃРµСЂРІРµСЂ.
 	listener, err := net.Listen("tcp", ":50051")
 	if err != nil {
 		log.Fatalf("Failed to listen for gRPC: %v", err)

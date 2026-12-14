@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"smart-parking/shared/models"
+	"smart-parking/pkg/models"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -407,6 +407,14 @@ func TestCloseSession(t *testing.T) {
 				context.Background(),
 				uuid.New().String(),
 			)
+
+			if !strings.Contains(db.lastQuery, "SET status = 'CLOSED'") {
+				t.Errorf("SQL query must set session status to CLOSED")
+			}
+
+			if !strings.Contains(db.lastQuery, "ended_at = NOW()") {
+				t.Errorf("SQL query must set ended_at")
+			}
 
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("expected error %v, got %v", tt.wantErr, err)

@@ -1,0 +1,14 @@
+.git
+.vscode
+.idea
+.env
+.env.*
+!.env.example
+coverage
+coverage-all
+coverage.txt
+coverage.out
+coverage-all.out
+*.coverprofile
+*.test
+backup_before_zones.sql

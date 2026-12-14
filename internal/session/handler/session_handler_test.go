@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"smart-parking/services/session/repository"
-	"smart-parking/services/session/service"
-	"smart-parking/shared/models"
+	"smart-parking/internal/session/repository"
+	"smart-parking/internal/session/service"
+	"smart-parking/pkg/models"
 
 	"github.com/google/uuid"
 )

@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"smart-parking/services/billing/service"
+	"smart-parking/internal/billing/service"
 )
 
 type BillingHandler struct {

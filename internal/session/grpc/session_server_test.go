@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"smart-parking/services/session/service"
-	"smart-parking/shared/models"
+	"smart-parking/internal/session/service"
+	"smart-parking/pkg/models"
 	proto "smart-parking/shared/proto"
 
 	"github.com/google/uuid"
