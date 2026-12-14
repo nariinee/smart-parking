@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"smart-parking/shared/models"
+	"smart-parking/pkg/models"
 	proto "smart-parking/shared/proto"
 )
 

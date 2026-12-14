@@ -28,3 +28,7 @@ Thumbs.db
 # Temporary API test requests
 request.json
 close-request.json
+
+# Local test artifacts and database backup
+coverage.txt
+backup_before_zones.sql

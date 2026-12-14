@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"smart-parking/services/session/repository"
-	"smart-parking/services/session/service"
+	"smart-parking/internal/session/repository"
+	"smart-parking/internal/session/service"
 )
 
 type SessionHandler struct {

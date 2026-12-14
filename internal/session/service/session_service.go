@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"smart-parking/services/session/repository"
-	"smart-parking/shared/kafka"
-	"smart-parking/shared/models"
+	"smart-parking/internal/session/repository"
+	"smart-parking/pkg/kafka"
+	"smart-parking/pkg/models"
 
 	"github.com/google/uuid"
 )

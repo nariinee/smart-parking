@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 
-	"smart-parking/shared/models"
+	"smart-parking/pkg/models"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"

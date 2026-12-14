@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
 	"time"
 )
 
@@ -59,11 +60,22 @@ func buildHandler(sessionTarget, billingTarget, docsDir string) http.Handler {
 }
 
 func main() {
-	handler := buildHandler(
-		"http://localhost:8081",
-		"http://localhost:8082",
-		"./docs",
-	)
+	sessionTarget := os.Getenv("SESSION_SERVICE_URL")
+	if sessionTarget == "" {
+		sessionTarget = "http://localhost:8081"
+	}
+
+	billingTarget := os.Getenv("BILLING_SERVICE_URL")
+	if billingTarget == "" {
+		billingTarget = "http://localhost:8082"
+	}
+
+	docsDir := os.Getenv("DOCS_DIR")
+	if docsDir == "" {
+		docsDir = "./docs"
+	}
+
+	handler := buildHandler(sessionTarget, billingTarget, docsDir)
 
 	server := &http.Server{
 		Addr:              ":8080",

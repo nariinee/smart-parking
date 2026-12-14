@@ -8,8 +8,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"smart-parking/services/session/repository"
-	"smart-parking/shared/models"
+	"smart-parking/internal/session/repository"
+	"smart-parking/pkg/models"
 )
 
 type fakeSessionRepository struct {

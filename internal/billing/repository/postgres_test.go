@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"smart-parking/shared/models"
+	"smart-parking/pkg/models"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"

@@ -3,7 +3,7 @@ package grpc
 import (
 	"context"
 
-	"smart-parking/services/session/service"
+	"smart-parking/internal/session/service"
 	proto "smart-parking/shared/proto"
 
 	"google.golang.org/grpc/codes"

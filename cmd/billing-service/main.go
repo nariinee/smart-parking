@@ -3,17 +3,18 @@ package main
 import (
 	"log"
 	"net/http"
+	"os"
 	"time"
 
-	billinggrpc "smart-parking/services/billing/grpc"
-	"smart-parking/services/billing/handler"
-	"smart-parking/services/billing/repository"
-	"smart-parking/services/billing/service"
-	"smart-parking/shared/config"
+	"smart-parking/config"
+	billinggrpc "smart-parking/internal/billing/grpc"
+	"smart-parking/internal/billing/handler"
+	"smart-parking/internal/billing/repository"
+	"smart-parking/internal/billing/service"
 )
 
 func main() {
-	// Подключаемся к PostgreSQL.
+	// РџРѕРґРєР»СЋС‡Р°РµРјСЃСЏ Рє PostgreSQL.
 	db, err := config.ConnectDB()
 	if err != nil {
 		log.Fatalf("Database connection error: %v", err)
@@ -22,11 +23,16 @@ func main() {
 
 	log.Println("Billing service connected to PostgreSQL")
 
-	// Создаём репозиторий.
+	// РЎРѕР·РґР°С‘Рј СЂРµРїРѕР·РёС‚РѕСЂРёР№.
 	billingRepository := repository.NewPostgresRepository(db)
 
-	// Подключаемся к session-service по gRPC.
-	sessionClient, err := billinggrpc.NewSessionClient("localhost:50051")
+	// РџРѕРґРєР»СЋС‡Р°РµРјСЃСЏ Рє session-service РїРѕ gRPC.
+	sessionGRPCAddress := os.Getenv("SESSION_GRPC_ADDRESS")
+	if sessionGRPCAddress == "" {
+		sessionGRPCAddress = "localhost:50051"
+	}
+
+	sessionClient, err := billinggrpc.NewSessionClient(sessionGRPCAddress)
 	if err != nil {
 		log.Fatalf("Session service connection error: %v", err)
 	}
@@ -34,13 +40,13 @@ func main() {
 
 	log.Println("Connected to session-service via gRPC")
 
-	// Создаём бизнес-логику.
+	// РЎРѕР·РґР°С‘Рј Р±РёР·РЅРµСЃ-Р»РѕРіРёРєСѓ.
 	billingService := service.NewBillingService(
 		billingRepository,
 		sessionClient,
 	)
 
-	// Создаём HTTP-обработчик.
+	// РЎРѕР·РґР°С‘Рј HTTP-РѕР±СЂР°Р±РѕС‚С‡РёРє.
 	billingHandler := handler.NewBillingHandler(billingService)
 
 	mux := http.NewServeMux()

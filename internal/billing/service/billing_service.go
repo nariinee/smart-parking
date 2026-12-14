@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"smart-parking/shared/models"
+	"smart-parking/pkg/models"
 	"smart-parking/shared/proto"
 )
 

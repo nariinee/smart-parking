@@ -4,18 +4,14 @@ services:
     image: postgres:16
     container_name: smart-parking-postgres
     restart: unless-stopped
-
     environment:
       POSTGRES_DB: smart_parking
       POSTGRES_USER: parking_user
       POSTGRES_PASSWORD: parking_pass
-
     ports:
       - "5432:5432"
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U parking_user -d smart_parking"]
       interval: 5s
@@ -26,15 +22,11 @@ services:
     image: redis:7-alpine
     container_name: smart-parking-redis
     restart: unless-stopped
-
     ports:
       - "6379:6379"
-
     volumes:
       - redis_data:/data
-
     command: redis-server --appendonly yes
-
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -50,18 +42,84 @@ services:
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_NUM_PARTITIONS: 3
+    volumes:
+      - kafka_data:/var/lib/kafka/data
 
+  session-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: session-service
+    container_name: smart-parking-session-service
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://parking_user:parking_pass@postgres:5432/smart_parking?sslmode=disable
+      REDIS_ADDRESS: redis:6379
+      KAFKA_BROKER: kafka:29092
+    ports:
+      - "8081:8081"
+      - "50051:50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+
+  billing-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: billing-service
+    container_name: smart-parking-billing-service
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://parking_user:parking_pass@postgres:5432/smart_parking?sslmode=disable
+      SESSION_GRPC_ADDRESS: session-service:50051
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      session-service:
+        condition: service_started
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SERVICE: gateway
+    container_name: smart-parking-gateway
+    restart: unless-stopped
+    environment:
+      SESSION_SERVICE_URL: http://session-service:8081
+      BILLING_SERVICE_URL: http://billing-service:8082
+      DOCS_DIR: /app/docs
+    ports:
+      - "8080:8080"
+    depends_on:
+      - session-service
+      - billing-service
 
 volumes:
   postgres_data:
   redis_data:
+  kafka_data:
+    external: true
+    name: 4e991d2095d63fd2ec60cc207344737151de187c81d0488cc3875fbb6dac7502

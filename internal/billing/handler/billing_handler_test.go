@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"smart-parking/services/billing/service"
-	"smart-parking/shared/models"
+	"smart-parking/internal/billing/service"
+	"smart-parking/pkg/models"
 	proto "smart-parking/shared/proto"
 
 	"github.com/google/uuid"

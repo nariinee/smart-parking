@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"smart-parking/shared/models"
+	"smart-parking/pkg/models"
 
 	"github.com/redis/go-redis/v9"
 )
